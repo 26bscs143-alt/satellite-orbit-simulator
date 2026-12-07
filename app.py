@@ -75,17 +75,16 @@ def load_raw_catalog(include_starlink=False):
                 live_ok = False
 
         # Live data na mile to saved copy use karo
-        if rows is None:
-            try:
-                rows = load_saved_group_data(group)
-                used_saved = True
-           except OSError as e:
-    expected_path = os.path.join(DATA_FOLDER, f"{group}.csv")
-    errors.append(
-        f"{group}: saved file error: {type(e).__name__}: {e} | "
-        f"Expected path: {expected_path}"
-    )
-    continue
+                if rows is None:
+                    try:
+                        rows = load_saved_group_data(group)
+                        used_saved = True
+
+                    except OSError as e:
+                        errors.append(
+                          f"{group}: saved file error: {type(e).__name__}: {e}"
+                    )
+                    continue
         raw_groups.append((category, rows))
 
 
