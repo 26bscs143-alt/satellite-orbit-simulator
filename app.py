@@ -59,17 +59,22 @@ def load_raw_catalog(include_starlink=False):
     live_ok = True
     used_saved = False
 
+    
     for group, category in groups:
         rows = None
 
-        # Pehle live download try karo (jaldi fail ho jaye to 5 second mein)
+        # Pehle live download try karo
         if live_ok:
             try:
                 rows = download_group_data(group, timeout=(5, 20))
-            except requests.RequestException:
-                live_ok = False   # baqi groups par waqt zaya mat karo
+            except requests.RequestException as e:
+                errors.append(
+                    f"{group}: CelesTrak connection failed: "
+                    f"{type(e).__name__}: {e}"
+                )
+                live_ok = False
 
-        # Live na mile to repo mein rakhi saved copy use karo
+        # Live data na mile to saved copy use karo
         if rows is None:
             try:
                 rows = load_saved_group_data(group)
@@ -81,6 +86,7 @@ def load_raw_catalog(include_starlink=False):
                 continue
 
         raw_groups.append((category, rows))
+
 
     if used_saved:
         saved_date = get_snapshot_date() or "an earlier date"
