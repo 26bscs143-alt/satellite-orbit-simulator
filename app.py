@@ -79,12 +79,13 @@ def load_raw_catalog(include_starlink=False):
             try:
                 rows = load_saved_group_data(group)
                 used_saved = True
-            except OSError:
-                errors.append(
-                    f"{group}: live data unavailable and no saved copy found"
-                )
-                continue
-
+           except OSError as e:
+    expected_path = os.path.join(DATA_FOLDER, f"{group}.csv")
+    errors.append(
+        f"{group}: saved file error: {type(e).__name__}: {e} | "
+        f"Expected path: {expected_path}"
+    )
+    continue
         raw_groups.append((category, rows))
 
 
