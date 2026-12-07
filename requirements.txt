@@ -1,0 +1,9 @@
+streamlit>=1.50
+numpy
+pandas
+plotly
+requests
+sgp4
+pillow>=9.1
+reverse_geocoder
+pycountry
