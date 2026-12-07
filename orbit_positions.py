@@ -41,12 +41,15 @@ def load_saved_group_data(group):
     path = os.path.join(DATA_FOLDER, f"{group}.csv")
 
     with open(path, newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+        data = list(csv.DictReader(file))
+        print("SAVED DATA TYPE:", type(data))
+        print("SAVED DATA SAMPLE:", data[:1])
+        return data
 
 
 def get_snapshot_date():
     """Saved data kab download hua tha (text), warna None."""
-    path = os.path.join(DATA_FOLDER, "snapshot_date.txt")
+    path = os.path.join(DATA_FOLDER, "snapshot_Sdate.txt")
 
     try:
         with open(path, encoding="utf-8") as file:
