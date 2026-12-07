@@ -106,15 +106,15 @@ def load_catalog_positions(include_starlink=False):
     raw_groups, errors = load_raw_catalog(include_starlink)
 
     all_positions = []
+    
+        for category, rows in raw_groups:
+                if rows is None:
+                    errors.append(f"{category}: data is None")
+                    continue
 
-    for category, rows in raw_groups:
-    if rows is None:
-        errors.append(f"{category}: data is None")
-        continue
-
-    all_positions.extend(
-        calculate_group_positions(rows, category)
-    )
+                 all_positions.extend(
+                            calculate_group_positions(rows, category)
+        )
     updated_at = datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
 
     return all_positions, errors, updated_at
