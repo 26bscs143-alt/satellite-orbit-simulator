@@ -8,6 +8,8 @@ import requests
 from datetime import datetime, timezone
 from orbit_positions import (
     download_group_data,
+    load_saved_group_data,
+    get_snapshot_date,
     calculate_group_positions,
     calculate_ground_track,
     find_close_approaches,
@@ -54,13 +56,39 @@ def load_raw_catalog(include_starlink=False):
     if include_starlink:
         groups.append(("starlink", "Starlink"))
 
-    for group, category in groups:
-        try:
-            rows = download_group_data(group)
-            raw_groups.append((category, rows))
+    live_ok = True
+    used_saved = False
 
-        except requests.RequestException as error:
-            errors.append(f"{group}: {error}")
+    for group, category in groups:
+        rows = None
+
+        # Pehle live download try karo (jaldi fail ho jaye to 5 second mein)
+        if live_ok:
+            try:
+                rows = download_group_data(group, timeout=(5, 20))
+            except requests.RequestException:
+                live_ok = False   # baqi groups par waqt zaya mat karo
+
+        # Live na mile to repo mein rakhi saved copy use karo
+        if rows is None:
+            try:
+                rows = load_saved_group_data(group)
+                used_saved = True
+            except OSError:
+                errors.append(
+                    f"{group}: live data unavailable and no saved copy found"
+                )
+                continue
+
+        raw_groups.append((category, rows))
+
+    if used_saved:
+        saved_date = get_snapshot_date() or "an earlier date"
+        errors.append(
+            "Live CelesTrak data could not be reached from this server. "
+            f"Showing a saved copy of the orbital data from {saved_date}, "
+            "so satellite positions are approximate."
+        )
 
     return raw_groups, errors
 
