@@ -14,7 +14,9 @@ import pycountry
 
 from physics_model import EARTH_RADIUS_KM
 
-DATA_FOLDER = os.path.dirname(os.path.abspath(__file__))
+DATA_FOLDER = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "data"
+)
 
 
 def download_group_data(group, timeout=40):
