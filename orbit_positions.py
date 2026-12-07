@@ -2,6 +2,7 @@
 import requests
 import csv
 import io
+import os
 import math
 import numpy as np
 from datetime import datetime, timedelta, timezone
@@ -14,7 +15,12 @@ import pycountry
 from physics_model import EARTH_RADIUS_KM
 
 
-def download_group_data(group):
+DATA_FOLDER = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "data"
+)
+
+
+def download_group_data(group, timeout=40):
     """Sirf download karta hai (internet wala hissa)."""
     url = (
         "https://celestrak.org/NORAD/elements/gp.php"
@@ -23,12 +29,31 @@ def download_group_data(group):
 
     response = requests.get(
         url,
-        timeout=40,
+        timeout=timeout,
         headers={"User-Agent": "SatelliteOrbitSimulator/1.0"}
     )
     response.raise_for_status()
 
     return list(csv.DictReader(io.StringIO(response.text)))
+
+
+def load_saved_group_data(group):
+    """Repo mein rakhi hui saved copy (data/<group>.csv) parhta hai."""
+    path = os.path.join(DATA_FOLDER, f"{group}.csv")
+
+    with open(path, newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+
+def get_snapshot_date():
+    """Saved data kab download hua tha (text), warna None."""
+    path = os.path.join(DATA_FOLDER, "snapshot_date.txt")
+
+    try:
+        with open(path, encoding="utf-8") as file:
+            return file.read().strip()
+    except OSError:
+        return None
 
 
 def calculate_group_positions(rows, category):
