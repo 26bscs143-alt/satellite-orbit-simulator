@@ -59,34 +59,28 @@ def load_raw_catalog(include_starlink=False):
     live_ok = True
     used_saved = False
 
-    
     for group, category in groups:
         rows = None
 
-        # Pehle live download try karo
+        # Pehle live download try karo (jaldi fail ho jaye to 5 second mein)
         if live_ok:
             try:
                 rows = download_group_data(group, timeout=(5, 20))
-            except requests.RequestException as e:
+            except requests.RequestException:
+                live_ok = False   # baqi groups par waqt zaya mat karo
+
+        # Live na mile to repo mein rakhi saved copy use karo
+        if rows is None:
+            try:
+                rows = load_saved_group_data(group)
+                used_saved = True
+            except OSError:
                 errors.append(
-                    f"{group}: CelesTrak connection failed: "
-                    f"{type(e).__name__}: {e}"
+                    f"{group}: live data unavailable and no saved copy found"
                 )
-                live_ok = False
+                continue
 
-        # Live data na mile to saved copy use karo
-                if rows is None:
-                    try:
-                        rows = load_saved_group_data(group)
-                        used_saved = True
-
-                    except OSError as e:
-                        errors.append(
-                          f"{group}: saved file error: {type(e).__name__}: {e}"
-                    )
-                    continue
         raw_groups.append((category, rows))
-
 
     if used_saved:
         saved_date = get_snapshot_date() or "an earlier date"
@@ -106,15 +100,12 @@ def load_catalog_positions(include_starlink=False):
     raw_groups, errors = load_raw_catalog(include_starlink)
 
     all_positions = []
-    
-        for category, rows in raw_groups:
-                if rows is None:
-                    errors.append(f"{category}: data is None")
-                    continue
 
-                 all_positions.extend(
-                            calculate_group_positions(rows, category)
+    for category, rows in raw_groups:
+        all_positions.extend(
+            calculate_group_positions(rows, category)
         )
+
     updated_at = datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
 
     return all_positions, errors, updated_at
