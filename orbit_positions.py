@@ -14,6 +14,7 @@ import pycountry
 
 from physics_model import EARTH_RADIUS_KM
 
+
 DATA_FOLDER = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "data"
 )
@@ -41,15 +42,12 @@ def load_saved_group_data(group):
     path = os.path.join(DATA_FOLDER, f"{group}.csv")
 
     with open(path, newline="", encoding="utf-8") as file:
-        data = list(csv.DictReader(file))
-        print("SAVED DATA TYPE:", type(data))
-        print("SAVED DATA SAMPLE:", data[:1])
-        return data
+        return list(csv.DictReader(file))
 
 
 def get_snapshot_date():
     """Saved data kab download hua tha (text), warna None."""
-    path = os.path.join(DATA_FOLDER, "snapshot_Sdate.txt")
+    path = os.path.join(DATA_FOLDER, "snapshot_date.txt")
 
     try:
         with open(path, encoding="utf-8") as file:
